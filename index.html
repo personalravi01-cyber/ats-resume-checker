@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free ATS Resume Keyword Scanner & Match Score Checker (2026)</title>
+  <meta name="description" content="Check your resume ATS match score against any job description instantly in your browser. Find missing keywords for free." />
+  <style>
+    body { margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; font-family: system-ui, sans-serif; line-height: 1.6; }
+    .card { max-width: 820px; margin: 16px auto; padding: 20px; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    textarea { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; margin-top: 6px; }
+    button { margin-top: 16px; width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 13px; margin: 4px 4px 0 0; }
+    .miss { background: #fee2e2; color: #991b1b; }
+    .hit { background: #dcfce7; color: #166534; }
+  </style>
+  <!-- PASTE YOUR ADSTERRA OR MONETAG SCRIPT TAG RIGHT BELOW THIS LINE -->
+</head>
+<body>
+  <main class="card">
+    <h1 style="margin-top:0;font-size:24px;">Free ATS Resume Keyword Scanner & Score Checker</h1>
+    <p style="color:#475569;">Paste your resume and job description below to check your ATS keyword match rate and missing skills—100% private in your browser.</p>
+
+    <label style="font-weight:600;display:block;margin-top:14px;">1. Paste Your Resume Text</label>
+    <textarea id="resume" rows="7" placeholder="Paste your full resume text here..."></textarea>
+
+    <label style="font-weight:600;display:block;margin-top:14px;">2. Paste Job Description (JD)</label>
+    <textarea id="jd" rows="7" placeholder="Paste the job description here..."></textarea>
+
+    <button onclick="analyze()">Check ATS Match Score</button>
+
+    <!-- ADSTERRA / MONETAG BANNER SLOT -->
+    <div id="ad-slot" style="margin:20px 0;text-align:center;"></div>
+
+    <div id="output" style="display:none;margin-top:20px;padding:16px;background:#f1f5f9;border-radius:12px;">
+      <div style="font-size:13px;color:#475569;">ATS Keyword Match Score</div>
+      <div id="score" style="font-size:34px;font-weight:800;"></div>
+      <div id="words" style="font-size:14px;color:#334155;margin-bottom:12px;"></div>
+      <div><strong style="color:#dc2626;">Missing Keywords:</strong><div id="missing"></div></div>
+      <div style="margin-top:12px;"><strong style="color:#15803d;">Matched Keywords:</strong><div id="matched"></div></div>
+    </div>
+
+    <footer style="margin-top:28px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+      <strong>Privacy Policy:</strong> Your resume and job description stay inside your browser and are never uploaded or stored. Third-party ad partners may use cookies to show relevant ads.
+    </footer>
+  </main>
+
+  <script>
+    const STOP = new Set(["the","and","for","with","you","that","are","from","this","will","have","your","our","work","team","experience","skills","ability","using","years","role","job","including","strong","knowledge","required","preferred","must","plus","good","well"]);
+    function analyze() {
+      const r = document.getElementById("resume").value.trim();
+      const j = document.getElementById("jd").value.trim();
+      if (!r || !j) return;
+      const counts = {};
+      j.toLowerCase().replace(/[^a-z0-9+#.\s-]/g, " ").split(/\s+/).forEach(w => {
+        if (w.length > 2 && !STOP.has(w)) counts[w] = (counts[w] || 0) + 1;
+      });
+      const kws = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,30).map(x => x[0]);
+      const rLow = r.toLowerCase();
+      const hit = kws.filter(k => rLow.includes(k));
+      const miss = kws.filter(k => !rLow.includes(k));
+      const pct = kws.length ? Math.round((hit.length / kws.length) * 100) : 0;
+      const scoreEl = document.getElementById("score");
+      scoreEl.textContent = pct + "%";
+      scoreEl.style.color = pct >= 70 ? "#16a34a" : "#ea580c";
+      document.getElementById("words").textContent = "Resume Word Count: " + r.split(/\s+/).length + " words";
+      document.getElementById("missing").innerHTML = miss.map(k => `<span class="badge miss">${k}</span>`).join("");
+      document.getElementById("matched").innerHTML = hit.map(k => `<span class="badge hit">${k}</span>`).join("");
+      document.getElementById("output").style.display = "block";
+    }
+  </script>
+</body>
+</html>
